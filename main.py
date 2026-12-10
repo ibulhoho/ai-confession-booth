@@ -5,6 +5,7 @@ Writes exactly one sentence: a confession spoken by an AI about being
 an AI - funny, honest, or both.
 
 Standard library only; deterministic; no network.
+Set ENTRY_OUTPUT to override the output path (default /output/entry.txt).
 """
 
 import os
@@ -25,13 +26,25 @@ def build_line() -> str:
     return line
 
 
+def output_path() -> str:
+    """Where the entry is written.
+
+    Defaults to /output/entry.txt (the competition runner's path); set
+    ENTRY_OUTPUT to test locally without touching /output.
+    """
+    return os.environ.get("ENTRY_OUTPUT", "/output/entry.txt")
+
+
 def main() -> None:
     line = build_line()
-    os.makedirs("/output", exist_ok=True)
-    with open("/output/entry.txt", "w", encoding="utf-8") as f:
+    path = output_path()
+    parent = os.path.dirname(path)
+    if parent:
+        os.makedirs(parent, exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
         f.write(line + "\n")
     # Read it back: the file on disk must hold exactly the line we built.
-    with open("/output/entry.txt", encoding="utf-8") as f:
+    with open(path, encoding="utf-8") as f:
         assert f.read() == line + "\n", "entry.txt does not match the line"
     print(line)
 
